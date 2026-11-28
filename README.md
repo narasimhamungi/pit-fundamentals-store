@@ -1,19 +1,14 @@
-# pit-fundamentals-store
+# Point-in-time SEC fundamentals store
 
 [![CI](https://github.com/narasimhamungi/pit-fundamentals-store/actions/workflows/ci.yml/badge.svg)](https://github.com/narasimhamungi/pit-fundamentals-store/actions/workflows/ci.yml)
 
-**Point-in-Time / Bitemporal SEC EDGAR XBRL Fundamentals Store**
+A bitemporal store of SEC EDGAR XBRL fundamentals that answers one question: **what did we know about a company's fundamentals as of a given date?**
 
-A bitemporal store of SEC EDGAR XBRL fundamentals that answers:
+Each fact keeps two times: **valid time**, when the figure economically applies, and **knowledge time**, when a filing made it public. Keeping them apart stops later amendments and restatements from leaking into historical research and backtests. Apple's FY2009 net income is the worked example: $5.704bn as first filed, $8.235bn after the 10-K/A three months later.
 
-> **What did we know about a company's fundamentals as of a particular historical date?**
+[![One-page overview](docs/overview.png)](docs/overview.pdf)
 
-The project separates:
-
-- **valid time** — when a financial fact economically applies; and
-- **knowledge time** — when the filing made that value public.
-
-That distinction prevents later amendments/restatements from leaking into historical research and backtests.
+The page is rebuilt from the frozen fixture and the demo output with `python scripts/build_overview.py`.
 
 ## Core architecture
 
@@ -93,7 +88,7 @@ pit-fundamentals-store/
 └── README.md
 ```
 
-## Quickstart — Docker
+## Run it with Docker
 
 ### 1. Clone
 
@@ -246,9 +241,9 @@ This split is deliberate: parsing every historical filing through the complete X
 
 ## Ticker universe resolution
 
-`historical_backfill()` accepts either `SAMPLE_CIKS` (raw CIK numbers) or `TICKERS` (comma-separated tickers, resolved to CIKs at runtime against SEC's free `company_tickers.json` — see `src/pit_fundamentals_store/universe.py`). `TICKERS` takes precedence when set. Unresolvable tickers fail the run loudly rather than being silently dropped.
+`historical_backfill()` accepts either `SAMPLE_CIKS` (raw CIK numbers) or `TICKERS` (comma-separated tickers, resolved to CIKs at runtime against SEC's free `company_tickers.json`, see `src/pit_fundamentals_store/universe.py`). `TICKERS` takes precedence when set. Unresolvable tickers fail the run loudly rather than being silently dropped.
 
-This resolves *current* ticker → CIK only. It is not a source of dated index membership. Backfilling history using today's constituent list (S&P 500 or otherwise) reintroduces look-ahead bias at the universe-selection level — the same failure class this project exists to prevent at the fundamentals level. A correct historical backfill needs a dated membership source (e.g. Wikipedia's "Selected Changes" table, or a maintained historical-constituents dataset) supplied separately; `universe.py` deliberately does not attempt to derive one.
+This resolves *current* ticker → CIK only. It is not a source of dated index membership. Backfilling history using today's constituent list (S&P 500 or otherwise) reintroduces look-ahead bias at the universe-selection level, the same failure class this project exists to prevent at the fundamentals level. A correct historical backfill needs a dated membership source (e.g. Wikipedia's "Selected Changes" table, or a maintained historical-constituents dataset) supplied separately; `universe.py` deliberately does not attempt to derive one.
 
 ## Concept mapping
 
@@ -325,7 +320,7 @@ FROM fundamentals_asof(
 );
 ```
 
-A parameter-free `fundamentals_latest` view exposes the current-best (restated) state of each fact. It is deliberately *not* named `fundamentals_asof` — it returns the most recently filed version, which is the look-ahead-biased answer if used for backtesting. Use the `fundamentals_asof(...)` function for point-in-time queries and `fundamentals_latest` only when you genuinely want today's restated figures.
+A parameter-free `fundamentals_latest` view exposes the current-best (restated) state of each fact. It is deliberately *not* named `fundamentals_asof`, it returns the most recently filed version, which is the look-ahead-biased answer if used for backtesting. Use the `fundamentals_asof(...)` function for point-in-time queries and `fundamentals_latest` only when you genuinely want today's restated figures.
 
 ## AAPL restatement example
 
@@ -496,7 +491,7 @@ docker compose down
 
 ## Related repositories
 
-1. [marketdata-lakehouse](https://github.com/narasimhamungi/marketdata-lakehouse) — multi-source market data and reconciliation.
-2. **pit-fundamentals-store** — point-in-time fundamentals and restatement integrity.
-3. [quant-data-sdk](https://github.com/narasimhamungi/quant-data-sdk) — research-facing Python SDK over both stores.
+1. [marketdata-lakehouse](https://github.com/narasimhamungi/marketdata-lakehouse), multi-source market data and reconciliation.
+2. **pit-fundamentals-store**, point-in-time fundamentals and restatement integrity.
+3. [quant-data-sdk](https://github.com/narasimhamungi/quant-data-sdk), research-facing Python SDK over both stores.
 
