@@ -44,7 +44,7 @@ Airflow is the orchestration layer. Kafka is intentionally excluded because the 
 
 ## Concept mapping design
 
-The mapping follows the alias-chain pattern used in [trellis](https://github.com/narasimhamungi/trellis)
+The mapping follows the alias-chain pattern used in [sec-three-statement-model](https://github.com/narasimhamungi/sec-three-statement-model)
 (reimplemented here, not imported):
 
 1. explicit canonical concepts;
